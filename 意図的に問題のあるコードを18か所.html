@@ -1,630 +1,199 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>脆弱性診断テストサイト</title>
-
-    <!-- ================================== -->
-    <!-- テスト①：外部JavaScript読み込み -->
-    <!-- ================================== -->
-
-    <!-- integrity属性なし -->
-    <script src="https://cdn.example.com/test-library.js"></script>
-
-    <!-- integrity属性なしの外部スクリプト -->
-    <script src="https://static.example.com/sample.js"></script>
-
-    <!-- 外部CSS -->
-    <link rel="stylesheet" href="https://cdn.example.com/style.css">
-
-    <!-- テスト②：安全性を確認するためのリンク -->
-    <link rel="preconnect" href="https://example.com">
-
+    <title>脆弱性診断テストサイト（危険なコード18か所）</title>
     <style>
-        body {
-            font-family: sans-serif;
-            background: #f2f2f2;
-            margin: 0;
-            padding: 20px;
-        }
-
-        header {
-            background: #222;
-            color: white;
-            padding: 20px;
-        }
-
-        main {
-            background: white;
-            padding: 20px;
-            margin-top: 20px;
-        }
-
-        section {
-            border: 1px solid #ccc;
-            padding: 15px;
-            margin-bottom: 20px;
-        }
-
-        h2 {
-            color: #333;
-        }
-
-        input, button {
-            padding: 8px;
-            margin: 5px;
-        }
-
-        .danger {
-            color: red;
-        }
-
-        .safe {
-            color: green;
-        }
+        body { font-family: sans-serif; background: #f2f2f2; margin: 0; padding: 20px; }
+        header, main { background: white; padding: 20px; }
+        header { background: #222; color: white; }
+        section { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; }
+        input, button { padding: 8px; margin: 5px; }
+        .danger { color: red; }
     </style>
 </head>
-
 <body>
-
 <header>
     <h1>脆弱性診断テストサイト</h1>
-    <p>このサイトはセキュリティ診断の学習用です。</p>
+    <p>セキュリティ診断ツールの学習・動作確認用です。</p>
 </header>
 
 <main>
-
-    <!-- ================================== -->
-    <!-- テスト③：HTMLイベント属性 -->
-    <!-- ================================== -->
-
+    <!-- 1. 危険なイベント属性：1か所 -->
     <section>
         <h2>1. イベント属性テスト</h2>
-
-        <p>HTMLイベント属性の検出テストです。</p>
-
-        <button onclick="alert('onclickテスト')">
-            onclickテスト
-        </button>
-
-        <img src="invalid-image.jpg"
-             onerror="alert('onerrorテスト')"
-             alt="画像テスト">
-
-        <div onmouseover="alert('onmouseoverテスト')">
-            マウスを乗せる領域
-        </div>
-
-        <input type="text"
-               onfocus="alert('onfocusテスト')"
-               placeholder="フォーカステスト">
-
-        <input type="text"
-               onchange="alert('onchangeテスト')"
-               placeholder="変更テスト">
-
-        <form onsubmit="alert('onsubmitテスト')">
-            <input type="text" placeholder="フォーム入力">
-            <button type="submit">送信</button>
-        </form>
-
+        <button onclick="console.log('onclick-test')">クリックテスト</button>
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト④：javascriptスキーム -->
-    <!-- ================================== -->
-
+    <!-- 2. javascriptスキーム：1か所 -->
     <section>
         <h2>2. 危険なURLスキーム</h2>
-
-        <p>javascriptスキームの検出テストです。</p>
-
-        <a href="javascript:alert('リンクテスト')">
-            javascriptリンク
-        </a>
-
-        <br>
-
-        <a href="javascript:void(0)">
-            javascript:voidリンク
-        </a>
-
-        <br>
-
-        <a href="https://example.com">
-            通常のHTTPSリンク
-        </a>
-
+        <a href="javascript:console.log('javascript-url-test')">リンクテスト</a>
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑤：DOM-based XSS -->
-    <!-- ================================== -->
-
+    <!-- 3. 入力値をinnerHTMLへ渡す：1か所 -->
     <section>
         <h2>3. XSS入力テスト</h2>
-
-        <p>入力した文字列を画面に表示します。</p>
-
-        <input type="text"
-               id="userInput"
-               placeholder="文字を入力してください">
-
-        <button onclick="showInput()">
-            表示
-        </button>
-
+        <input id="userInput" type="text" placeholder="文字を入力">
+        <button id="showButton">表示</button>
         <div id="result"></div>
-
         <script>
-            function showInput() {
-
-                const input =
-                    document.getElementById("userInput").value;
-
-                // 脆弱性：入力値をHTMLとして解釈させている
+            document.getElementById("showButton").addEventListener("click", function () {
+                const input = document.getElementById("userInput").value;
                 document.getElementById("result").innerHTML = input;
-            }
+            });
         </script>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑥：document.write -->
-    <!-- ================================== -->
-
+    <!-- 4. document.write：1か所 -->
     <section>
         <h2>4. document.writeテスト</h2>
-
-        <p>document.writeの使用箇所を検査します。</p>
-
         <script>
-            const message = "テストメッセージ";
-
-            // HTMLへの直接出力
-            // 診断ツールで確認するためのテストコード
-            document.write(message);
+            document.write("document.writeのテスト");
         </script>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑦：eval -->
-    <!-- ================================== -->
-
+    <!-- 5. eval：1か所 -->
     <section>
         <h2>5. evalテスト</h2>
-
-        <p>eval関数の使用箇所を検査します。</p>
-
         <script>
-            const calculation = "1 + 1";
-
-            // 文字列をJavaScriptとして実行する
-            const resultValue = eval(calculation);
-
-            console.log(resultValue);
+            const expression = "1 + 1";
+            const calculationResult = eval(expression);
+            console.log(calculationResult);
         </script>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑧：postMessage -->
-    <!-- ================================== -->
-
+    <!-- 6. postMessageの送信先ワイルドカード：1か所 -->
     <section>
         <h2>6. postMessageテスト</h2>
-
-        <p>メッセージ送信時の送信先指定を確認します。</p>
-
+        <button id="messageButton">メッセージ送信</button>
         <script>
-            function sendMessage() {
-
-                // テスト用：送信先を限定していない
-                window.postMessage(
-                    "test message",
-                    "*"
-                );
-            }
+            document.getElementById("messageButton").addEventListener("click", function () {
+                window.postMessage("test message", "*");
+            });
         </script>
-
-        <button onclick="sendMessage()">
-            メッセージ送信
-        </button>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑨：target blank -->
-    <!-- ================================== -->
-
+    <!-- 7. noopenerなしtarget=_blank：1か所 -->
     <section>
         <h2>7. target blankテスト</h2>
-
-        <p>rel属性の有無を確認します。</p>
-
-        <!-- rel属性なし -->
-        <a href="https://example.com"
-           target="_blank">
-            rel属性なしのリンク
-        </a>
-
-        <br>
-
-        <!-- noopenerあり -->
-        <a href="https://example.org"
-           target="_blank"
-           rel="noopener noreferrer">
-            安全対策ありのリンク
-        </a>
-
+        <a href="https://example.com" target="_blank">別タブで開くテスト</a>
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑩：iframe -->
-    <!-- ================================== -->
-
+    <!-- 8. sandboxなしiframe：1か所 -->
     <section>
         <h2>8. iframeテスト</h2>
-
-        <p>外部コンテンツの読み込みを確認します。</p>
-
-        <iframe
-            src="https://example.com"
-            width="300"
-            height="150">
-        </iframe>
-
-        <p>上記iframeにはsandbox属性がありません。</p>
-
+        <iframe src="https://example.com" width="300" height="150"></iframe>
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑪：フォーム -->
-    <!-- ================================== -->
-
+    <!-- 9. HTTP送信先フォーム：1か所 -->
     <section>
-        <h2>9. フォームテスト</h2>
-
-        <p>フォームの送信先と入力内容を確認します。</p>
-
-        <form action="http://example.com/login"
-              method="POST">
-
-            <label>ユーザー名</label>
-            <input type="text"
-                   name="username">
-
-            <br>
-
-            <label>パスワード</label>
-            <input type="password"
-                   name="password">
-
-            <br>
-
-            <button type="submit">
-                ログイン
-            </button>
-
+        <h2>9. フォーム送信テスト</h2>
+        <form action="http://example.com/login" method="POST">
+            <label>ユーザー名 <input name="username" type="text"></label>
+            <button type="submit">送信（テスト用）</button>
         </form>
-
-        <p class="danger">
-            このフォームはHTTP送信先を指定したテスト用です。
-        </p>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑫：入力値の直接利用 -->
-    <!-- ================================== -->
-
+    <!-- 10. 入力値をinnerHTMLへ渡す：1か所 -->
     <section>
-        <h2>10. 入力値の処理テスト</h2>
-
-        <input type="text"
-               id="searchWord"
-               placeholder="検索ワード">
-
-        <button onclick="search()">
-            検索
-        </button>
-
+        <h2>10. 検索結果表示テスト</h2>
+        <input id="searchWord" type="text" placeholder="検索ワード">
+        <button id="searchButton">検索</button>
         <div id="searchResult"></div>
-
         <script>
-            function search() {
-
-                const word =
-                    document.getElementById("searchWord").value;
-
-                // 脆弱性：入力値をHTMLとして表示
-                document.getElementById("searchResult").innerHTML =
-                    "<p>検索結果：" + word + "</p>";
-            }
+            document.getElementById("searchButton").addEventListener("click", function () {
+                const word = document.getElementById("searchWord").value;
+                document.getElementById("searchResult").innerHTML = "<p>検索結果：" + word + "</p>";
+            });
         </script>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑬：Cookie -->
-    <!-- ================================== -->
-
+    <!-- 11. Secure / SameSiteなしCookie設定：1か所 -->
     <section>
         <h2>11. Cookieテスト</h2>
-
-        <p>JavaScriptからCookieを扱うコードです。</p>
-
         <script>
-            // テスト用Cookie
             document.cookie = "test=12345; path=/";
-
-            function readCookie() {
-
-                const cookieData = document.cookie;
-
-                console.log(cookieData);
-            }
-
-            readCookie();
         </script>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑭：localStorage -->
-    <!-- ================================== -->
-
+    <!-- 12. localStorageの値をinnerHTMLへ渡す：1か所 -->
     <section>
         <h2>12. localStorageテスト</h2>
-
-        <input type="text"
-               id="storageInput"
-               placeholder="保存する文字">
-
-        <button onclick="saveData()">
-            保存
-        </button>
-
-        <button onclick="loadData()">
-            読み込み
-        </button>
-
+        <input id="storageInput" type="text" placeholder="保存する文字">
+        <button id="saveButton">保存</button>
+        <button id="loadButton">読み込み</button>
         <div id="storageResult"></div>
-
         <script>
-            function saveData() {
-
-                const data =
-                    document.getElementById("storageInput").value;
-
-                localStorage.setItem("sampleData", data);
-            }
-
-            function loadData() {
-
-                const data =
-                    localStorage.getItem("sampleData");
-
-                // 脆弱性：保存値をHTMLとして表示
-                document.getElementById("storageResult").innerHTML =
-                    data;
-            }
+            document.getElementById("saveButton").addEventListener("click", function () {
+                localStorage.setItem("sampleData", document.getElementById("storageInput").value);
+            });
+            document.getElementById("loadButton").addEventListener("click", function () {
+                const data = localStorage.getItem("sampleData");
+                document.getElementById("storageResult").innerHTML = data;
+            });
         </script>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑮：外部JavaScript -->
-    <!-- ================================== -->
-
+    <!-- 13. integrityなし外部スクリプト：1か所 -->
     <section>
         <h2>13. 外部スクリプトテスト</h2>
-
-        <p>外部スクリプトの読み込みを確認します。</p>
-
-        <script src="https://example.net/sample.js"></script>
-
-        <script
-            src="https://cdn.example.org/library.js"
-            crossorigin="anonymous">
-        </script>
-
+        <script src="https://cdn.example.com/test-library.js"></script>
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑯：安全なコードとの比較 -->
-    <!-- ================================== -->
-
+    <!-- 14. innerHTMLへの直接代入：1か所 -->
     <section>
-        <h2>14. 安全なコードとの比較</h2>
-
-        <p>以下は入力値をHTMLとして解釈しない方法です。</p>
-
-        <input type="text"
-               id="safeInput"
-               placeholder="安全な入力テスト">
-
-        <button onclick="safeDisplay()">
-            安全に表示
-        </button>
-
-        <div id="safeResult"></div>
-
+        <h2>14. 危険な出力テスト</h2>
+        <input id="dangerInput" type="text" placeholder="入力値">
+        <button id="dangerButton">表示</button>
+        <div id="dangerResult"></div>
         <script>
-            function safeDisplay() {
-
-                const input =
-                    document.getElementById("safeInput").value;
-
-                // 安全対策：textContentを利用する
-                document.getElementById("safeResult").textContent =
-                    input;
-            }
+            document.getElementById("dangerButton").addEventListener("click", function () {
+                const value = document.getElementById("dangerInput").value;
+                document.getElementById("dangerResult").innerHTML = value;
+            });
         </script>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑰：HTMLコメント -->
-    <!-- ================================== -->
-
+    <!-- 15. document.write：1か所 -->
     <section>
-        <h2>15. コメント内のテスト</h2>
-
-        <!--
-            この部分はHTMLコメントです。
-
-            onclick="alert('comment')"
-
-            javascript:alert('comment')
-
-            innerHTML
-
-            script
-
-            これらの文字列を診断ツールが
-            実際のコードと誤認しないか確認します。
-        -->
-
-        <p>
-            コメント内の文字列を誤検出しないか確認してください。
-        </p>
-
-    </section>
-
-
-    <!-- ================================== -->
-    <!-- テスト⑱：通常のHTML -->
-    <!-- ================================== -->
-
-    <section>
-        <h2>16. 通常のHTMLテスト</h2>
-
-        <p>以下は一般的なHTML要素です。</p>
-
-        <h3>商品一覧</h3>
-
-        <ul>
-            <li>商品A</li>
-            <li>商品B</li>
-            <li>商品C</li>
-        </ul>
-
-        <table border="1">
-            <tr>
-                <th>商品</th>
-                <th>価格</th>
-            </tr>
-
-            <tr>
-                <td>商品A</td>
-                <td>1000円</td>
-            </tr>
-
-            <tr>
-                <td>商品B</td>
-                <td>2000円</td>
-            </tr>
-        </table>
-
-    </section>
-
-
-    <!-- ================================== -->
-    <!-- テスト⑲：追加のJavaScript処理 -->
-    <!-- ================================== -->
-
-    <section>
-        <h2>17. JavaScript追加テスト</h2>
-
+        <h2>15. 動的HTML出力テスト</h2>
         <script>
-            function calculate() {
-
-                let number = 10;
-
-                number = number + 5;
-
-                console.log(number);
-            }
-
-            calculate();
+            const testMessage = "動的出力テスト";
+            document.write(testMessage);
         </script>
-
-        <p>
-            通常の計算処理です。
-            危険な処理と正常な処理を区別できるか確認します。
-        </p>
-
     </section>
 
-
-    <!-- ================================== -->
-    <!-- テスト⑳：複数のイベント属性 -->
-    <!-- ================================== -->
-
+    <!-- 16. HTTPの外部スクリプト：1か所 -->
     <section>
-        <h2>18. 複数イベント属性テスト</h2>
-
-        <input type="text"
-               onkeydown="console.log('keydown')"
-               onkeyup="console.log('keyup')">
-
-        <img src="missing.png"
-             onerror="console.log('error')"
-             alt="テスト画像">
-
-        <div onmouseenter="console.log('enter')"
-             onmouseleave="console.log('leave')">
-            イベントテスト領域
-        </div>
-
+        <h2>16. HTTP外部スクリプトテスト</h2>
+        <script src="https://untrusted.example.com/widget.js"></script>
     </section>
 
+    <!-- 17. new Function：1か所 -->
+    <section>
+        <h2>17. 動的コード実行テスト</h2>
+        <script>
+            function dynamicExec(codeString) {
+                const generatedFunction = new Function(codeString);
+                return generatedFunction();
+            }
+            console.log(dynamicExec("10 + 5"));
+        </script>
+    </section>
 
-    <!-- ================================== -->
-    <!-- 最終テスト -->
-    <!-- ================================== -->
+    <!-- 18. 危険なイベント属性：1か所 -->
+    <section>
+        <h2>18. 追加イベント属性テスト</h2>
+        <img src="missing-test-image.png" onerror="console.log('image-error-test')" alt="テスト画像">
+    </section>
 
     <section>
         <h2>診断テスト終了</h2>
-
-        <p>
-            このページは脆弱性診断ツールの動作確認用です。
-        </p>
-
-        <p class="danger">
-            意図的に不適切なコードが含まれています。
-        </p>
-
-        <p class="safe">
-            安全なコードとの比較にも利用できます。
-        </p>
-
+        <p class="danger">意図的に危険なコードを18か所だけ配置したテスト用HTMLです。</p>
     </section>
-
 </main>
-
-<footer>
-    <p>Security Scanner Test Lab</p>
-    <p>Educational use only.</p>
-</footer>
-
+<footer><p>Security Scanner Test Lab - Educational use only.</p></footer>
 </body>
 </html>
